@@ -1,176 +1,96 @@
 """
 config.py — Centralised application configuration.
 
-Settings are read from environment variables on every attribute access
-via properties, so the values are always current regardless of when
-load_env() was called relative to this module being imported.
-
-Paths are computed once from ROOT_DIR and never change.
+A project-root .env file (local development) takes priority over variables
+already set on the machine, so a stale system-wide key cannot shadow it. Hosted
+deployments have no .env file (it is git- and docker-ignored).
 """
 
-import logging
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-logger = logging.getLogger(__name__)
-
 ROOT_DIR = Path(__file__).parent.resolve()
 ENV_FILE = ROOT_DIR / ".env"
 
-
-def _sanitize_env_value(value: str) -> str:
-    """Strip whitespace, quotes, and BOM from env values."""
-    if not value:
-        return ""
-    value = value.strip().strip("\ufeff")
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        value = value[1:-1].strip()
-    return value
+# tests set CORTEX_ENV_FILE="" so real keys and databases are never touched
+if os.environ.get("CORTEX_ENV_FILE", str(ENV_FILE)):
+    load_dotenv(ENV_FILE, override=True)
 
 
-def load_env(*, override: bool = True) -> bool:
-    """
-    Load environment variables from the project-root .env file.
+def _str(name: str, default: str = "") -> str:
+    return os.environ.get(name, "").strip().strip("\ufeff\"'") or default
 
-    Always uses ROOT_DIR / '.env' so the key is found even when the
-    process was started from a different working directory (IDE, flask run, etc.).
 
-    Returns True when the .env file exists and was loaded.
-    """
-    if not ENV_FILE.is_file():
-        logger.warning(
-            "No .env file at %s — copy .env.example to .env and set GROQ_API_KEY.",
-            ENV_FILE,
-        )
-        return False
-
-    load_dotenv(ENV_FILE, override=override)
-    return True
+def _int(name: str, default: int) -> int:
+    return int(_str(name, str(default)))
 
 
 class Settings:
-    """
-    All settings exposed as plain attributes.
-    Paths are fixed at import time (they don't come from env vars).
-    All other settings are read fresh from os.environ on each access
-    via __getattr__ so load_dotenv() timing never matters.
-    """
+    """Read on every access so tests can change the environment."""
 
-    # ── Fixed paths (not env-var-driven) ────────────────────────────────────
-    FRONTEND_DIR    : Path = ROOT_DIR / "frontend"
-    TEMPLATE_DIR    : Path = ROOT_DIR / "frontend" / "templates"
-    STATIC_DIR      : Path = ROOT_DIR / "frontend" / "static"
-    DATA_DIR        : Path = ROOT_DIR / "data"
-    UPLOAD_DIR      : Path = ROOT_DIR / "data" / "uploads"
-    INDEX_DIR       : Path = ROOT_DIR / "data" / "index"
-    CONV_STATE_FILE : Path = ROOT_DIR / "data" / "conversation.json"
+    FRONTEND_DIR = ROOT_DIR / "frontend"
+    TEMPLATE_DIR = FRONTEND_DIR / "templates"
+    STATIC_DIR = FRONTEND_DIR / "static"
 
-    # ── Env-var backed settings — read fresh every time via properties ───────
+    # ── Storage ─────────────────────────────────────────────────────────────
+    DATA_DIR = property(lambda s: Path(_str("DATA_DIR", str(ROOT_DIR / "data"))))
+    WORKSPACE_TTL_DAYS = property(lambda s: _int("WORKSPACE_TTL_DAYS", 30))  # 0 = keep forever
 
-    @property
-    def GROQ_API_KEY(self) -> str:
-        return _sanitize_env_value(os.environ.get("GROQ_API_KEY", ""))
+    DATABASE_URL = property(lambda s: _str("DATABASE_URL"))  # Postgres; empty = SQLite
 
-    @property
-    def GROQ_MODEL(self) -> str:
-        return os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant").strip()
+    # ── Accounts: email and social sign-in ──────────────────────────────────
+    PUBLIC_URL = property(lambda s: (_str("PUBLIC_URL") or _str("RENDER_EXTERNAL_URL")).rstrip("/"))
+    BREVO_API_KEY = property(lambda s: _str("BREVO_API_KEY"))
+    MAIL_FROM = property(lambda s: _str("MAIL_FROM"))
+    GOOGLE_CLIENT_ID = property(lambda s: _str("GOOGLE_CLIENT_ID"))
+    GOOGLE_CLIENT_SECRET = property(lambda s: _str("GOOGLE_CLIENT_SECRET"))
+    GITHUB_CLIENT_ID = property(lambda s: _str("GITHUB_CLIENT_ID"))
+    GITHUB_CLIENT_SECRET = property(lambda s: _str("GITHUB_CLIENT_SECRET"))
 
-    @property
-    def EMBED_PROVIDER(self) -> str:
-        """
-        Embedding backend: 'huggingface' (default, works on Render/cloud) or
-        'ollama' (local only — requires Ollama running on OLLAMA_HOST).
-        """
-        return os.environ.get("EMBED_PROVIDER", "huggingface").strip().lower()
+    # ── LLM ─────────────────────────────────────────────────────────────────
+    GROQ_API_KEY = property(lambda s: _str("GROQ_API_KEY"))
+    GROQ_MODEL = property(lambda s: _str("GROQ_MODEL", "openai/gpt-oss-20b"))
 
-    @property
-    def EMBED_MODEL(self) -> str:
-        """
-        Embedding model name.
-        HuggingFace default : all-MiniLM-L6-v2  (384-dim, ~90 MB, CPU-friendly)
-        Ollama default      : mxbai-embed-large  (1024-dim, requires local Ollama)
-        """
-        default = (
-            "mxbai-embed-large"
-            if os.environ.get("EMBED_PROVIDER", "huggingface").strip().lower() == "ollama"
-            else "all-MiniLM-L6-v2"
-        )
-        return os.environ.get("EMBED_MODEL", default).strip()
+    # ── Embeddings & retrieval ──────────────────────────────────────────────
+    EMBED_PROVIDER = property(lambda s: _str("EMBED_PROVIDER", "onnx").lower())
+    EMBED_MODEL = property(lambda s: _str("EMBED_MODEL", "all-MiniLM-L6-v2"))
+    EMBED_CACHE_DIR = property(lambda s: _str("EMBED_CACHE_DIR"))
+    CHUNK_SIZE = property(lambda s: _int("CHUNK_SIZE", 800))
+    CHUNK_OVERLAP = property(lambda s: _int("CHUNK_OVERLAP", 100))
+    TOP_K = property(lambda s: _int("TOP_K", 8))
+    GROQ_FALLBACK_MODELS = property(lambda s: [m.strip() for m in _str(
+        "GROQ_FALLBACK_MODELS", "openai/gpt-oss-120b,llama-3.3-70b-versatile").split(",") if m.strip()])
+    # projects with less text than this are sent to the model whole
+    FULL_CONTEXT_CHARS = property(lambda s: _int("FULL_CONTEXT_CHARS", 10000))
 
-    @property
-    def OLLAMA_HOST(self) -> str:
-        return os.environ.get("OLLAMA_HOST", "http://localhost:11434").strip()
+    # ── Limits ──────────────────────────────────────────────────────────────
+    MAX_UPLOAD_MB = property(lambda s: _int("MAX_UPLOAD_MB", 20))
+    MAX_SOURCES = property(lambda s: _int("MAX_SOURCES", 20))
+    MAX_CHUNKS_PER_SOURCE = property(lambda s: _int("MAX_CHUNKS_PER_SOURCE", 1500))
+    MAX_QUESTION_CHARS = 2000
+    CHAT_PER_MINUTE = property(lambda s: _int("CHAT_PER_MINUTE", 20))
+    INGEST_PER_MINUTE = property(lambda s: _int("INGEST_PER_MINUTE", 10))
 
-    @property
-    def CHUNK_SIZE(self) -> int:
-        return int(os.environ.get("CHUNK_SIZE", "800"))
+    AUTH_PER_MINUTE = property(lambda s: _int("AUTH_PER_MINUTE", 10))
+    GUEST_DAILY_QUESTIONS = property(lambda s: _int("GUEST_DAILY_QUESTIONS", 20))
+    FREE_DAILY_QUESTIONS = property(lambda s: _int("FREE_DAILY_QUESTIONS", 100))
+    PRO_DAILY_QUESTIONS = property(lambda s: _int("PRO_DAILY_QUESTIONS", 1000))
+    DAILY_QUESTION_LIMIT = property(lambda s: _int("DAILY_QUESTION_LIMIT", 2000))  # whole site
 
-    @property
-    def CHUNK_OVERLAP(self) -> int:
-        return int(os.environ.get("CHUNK_OVERLAP", "100"))
+    # ── OCR, monitoring, site details ───────────────────────────────────────
+    OCR_MAX_PAGES = property(lambda s: _int("OCR_MAX_PAGES", 30))  # 0 disables OCR
+    SENTRY_DSN = property(lambda s: _str("SENTRY_DSN"))
+    CONTACT_EMAIL = property(lambda s: _str("CONTACT_EMAIL"))
 
-    @property
-    def TOP_K(self) -> int:
-        return int(os.environ.get("TOP_K", "5"))
-
-    @property
-    def SIMILARITY_THRESHOLD(self) -> float:
-        return float(os.environ.get("SIMILARITY_THRESHOLD", "0.0"))
-
-    @property
-    def CHROMA_COLLECTION_NAME(self) -> str:
-        return os.environ.get("CHROMA_COLLECTION_NAME", "cortex").strip()
-
-    @property
-    def CHROMA_DISTANCE_METRIC(self) -> str:
-        """Chroma hnsw:space value — l2, cosine, or ip. Default l2 (matches old FAISS)."""
-        return os.environ.get("CHROMA_DISTANCE_METRIC", "l2").strip()
-
-    @property
-    def CHROMA_PERSIST_DIR(self) -> Path | None:
-        """
-        Override Chroma persist directory. When unset, vector_store uses
-        INDEX_DIR / 'chroma' (derived from the index_path passed to VectorStore).
-        """
-        raw = os.environ.get("CHROMA_PERSIST_DIR", "").strip()
-        if not raw:
-            return None
-        p = Path(raw)
-        return p if p.is_absolute() else ROOT_DIR / p
-
-    @property
-    def SECRET_KEY(self) -> str:
-        return os.environ.get("SECRET_KEY", "change-me-in-production")
-
-    @property
-    def FLASK_HOST(self) -> str:
-        return os.environ.get("FLASK_HOST", "0.0.0.0")
-
-    @property
-    def FLASK_PORT(self) -> int:
-        return int(os.environ.get("FLASK_PORT", "5000"))
-
-    @property
-    def FLASK_DEBUG(self) -> bool:
-        return os.environ.get("FLASK_DEBUG", "false").lower() == "true"
-
-    @property
-    def MAX_UPLOAD_MB(self) -> int:
-        return int(os.environ.get("MAX_UPLOAD_MB", "64"))
-
-    @property
-    def MAX_UPLOAD_BYTES(self) -> int:
-        return self.MAX_UPLOAD_MB * 1024 * 1024
-
-    @property
-    def USER_AGENT(self) -> str:
-        return os.environ.get("USER_AGENT", "Cortex-RAG/1.0")
+    # ── Web server ──────────────────────────────────────────────────────────
+    SECRET_KEY = property(lambda s: _str("SECRET_KEY"))
+    COOKIE_SECURE = property(lambda s: _str("COOKIE_SECURE", "false").lower() == "true")
+    TRUST_PROXY = property(lambda s: _int("TRUST_PROXY", 0))  # number of reverse proxies
+    FLASK_HOST = property(lambda s: _str("FLASK_HOST", "127.0.0.1"))
+    FLASK_PORT = property(lambda s: _int("PORT", _int("FLASK_PORT", 5000)))
+    FLASK_DEBUG = property(lambda s: _str("FLASK_DEBUG", "false").lower() == "true")
 
 
 settings = Settings()
-
-# Load project-root .env on first import so every entry point (app.py, flask run,
-# tests, IDE run configs) picks up GROQ_API_KEY even when cwd is not the repo root.
-load_env(override=True)

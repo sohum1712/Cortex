@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "_art.html" as art %}
+{% block title %}{{ title }} — Cortex{% endblock %}
+{% block content %}
+<section class="lost">
+  {{ art.verify() }}
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <div class="actions"><a class="btn btn-primary" href="/app">Open app</a><a class="btn" href="/login">Log in</a></div>
+</section>
+{% endblock %}

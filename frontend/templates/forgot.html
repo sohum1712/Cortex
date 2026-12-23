@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_art.html" as art %}
+{% block title %}Forgot password — Cortex{% endblock %}
+{% block content %}
+<section class="account glass">
+  <h1>Forgot your password?</h1>
+  <p class="muted">Enter your email and we will send a link to choose a new one.</p>
+  <form class="stack" data-url="/api/auth/forgot">
+    <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+    <p class="note" role="status" hidden></p>
+    <button class="btn btn-primary btn-large" type="submit">Send reset link</button>
+  </form>
+  <p class="muted"><a href="/login">Back to log in</a></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

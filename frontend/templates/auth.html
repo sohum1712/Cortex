@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_art.html" as art %}
+{% import "_social.html" as provider %}
+{% set signup = mode == "signup" %}
+{% block title %}{{ "Create account" if signup else "Log in" }} — Cortex{% endblock %}
+{% block content %}
+<section class="split glass">
+  <div class="split-art">
+    {{ art.verify() if signup else art.ask() }}
+    <h2>{{ "Keep your shelf." if signup else "Pick up where you left off." }}</h2>
+    <p>{{ "Projects and chats follow you to any device, with a higher daily limit." if signup else "Your sources and conversations are waiting." }}</p>
+  </div>
+  <div class="split-form">
+    <h1>{{ "Create your account" if signup else "Welcome back" }}</h1>
+    {{ provider.buttons(social) }}
+    <form id="auth-form" data-url="/api/auth/{{ mode }}" data-then="/app" class="stack">
+      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      <label>Password<input type="password" name="password" required {% if signup %}minlength="8"{% endif %} maxlength="128"
+        autocomplete="{{ 'new-password' if signup else 'current-password' }}"></label>
+      {% if not signup %}<a class="link-btn forgot" href="/forgot">Forgot your password?</a>{% endif %}
+      <p class="note" role="alert" hidden></p>
+      <button class="btn btn-primary btn-large" type="submit">{{ "Create account" if signup else "Log in" }}</button>
+    </form>
+    {% if signup %}
+    <p class="muted">By signing up you accept the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+    <p class="muted">Already have an account? <a href="/login">Log in</a></p>
+    {% else %}
+    <p class="muted">New here? <a href="/signup">Create an account</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

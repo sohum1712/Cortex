@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Privacy — Cortex{% endblock %}
+{% block content %}
+<div class="doc">
+<nav class="toc" aria-label="On this page"><strong>Privacy</strong><a href="#what-we-store">What we store</a><a href="#who-receives-it">Who receives it</a><a href="#cookies">Cookies</a><a href="#keeping-and-deleting">Keeping and deleting</a><a href="#contact">Contact</a><a href="/terms">Terms of use →</a></nav>
+<article class="prose glass">
+  <h1>Privacy policy</h1>
+  <h2 id="what-we-store">What we store</h2>
+  <ul>
+    <li>The text of documents and web pages you add, and a search index of it. The original files are not kept.</li>
+    <li>Your chats, project names and daily question count.</li>
+    <li>If you sign up: your email address, your name if you give one, and a hash of your password. If you use Google or GitHub: the account ID, name, email address and picture link they share.</li>
+    <li>Server logs, which include IP addresses. Guest limits use a scrambled form of the IP address.</li>
+  </ul>
+  <h2 id="who-receives-it">Who receives it</h2>
+  <ul>
+    <li><b>Groq</b> receives your question, recent messages and the matching passages to write an answer.</li>
+    <li>Our hosting and database providers run the servers and store the data.</li>
+    <li><b>Brevo</b> receives your email address to send confirmation and password reset messages.</li>
+    <li><b>Google</b> or <b>GitHub</b>, only if you choose to sign in with them.</li>
+    <li>Google Fonts and jsDelivr serve fonts and scripts to your browser.</li>
+    {% if sentry %}<li><b>Sentry</b> receives error reports.</li>{% endif %}
+  </ul>
+  <h2 id="cookies">Cookies</h2>
+  <p>One cookie keeps you signed in or remembers your guest workspace. Your theme choice is stored in your browser. No advertising or tracking cookies.</p>
+  <h2 id="keeping-and-deleting">Keeping and deleting</h2>
+  <p>{% if ttl > 0 %}Guest data unused for {{ ttl }} days is removed when the service restarts. {% endif %}Account data stays until you delete it. You can remove a source, chat or project at any time, or delete your account.</p>
+  <h2 id="contact">Contact</h2>
+  <p>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}Contact the operator of this site.{% endif %}</p>
+</article>
+</div>
+{% endblock %}

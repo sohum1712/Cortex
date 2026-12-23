@@ -1,0 +1,10 @@
+{% macro buttons(social, verb="Continue with") %}
+{% if social %}
+<div class="social">
+  {% for name, label in social.items() %}
+  <a class="btn btn-large" href="{{ url_for('oauth.start', provider=name) }}"><b aria-hidden="true">{{ "G" if name == "google" else "gh" }}</b>{{ verb }} {{ label }}</a>
+  {% endfor %}
+</div>
+<p class="or"><span>or use email</span></p>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,9 @@
+# Attach a volume mounted at /app/data to keep documents across deploys, and set
+# RAILWAY_RUN_UID=0 so the app can write to it.
+[build]
+builder = "dockerfile"
+
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"

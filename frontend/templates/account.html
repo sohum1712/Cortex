@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Profile and settings — Cortex{% endblock %}
+{% macro avatar(user, class="") %}{% if user.avatar %}<img class="avatar {{ class }}" src="{{ user.avatar }}" alt="" referrerpolicy="no-referrer">{% else %}<span class="avatar {{ class }}" aria-hidden="true">{{ (user.name or user.email)[0]|upper }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<div class="doc settings">
+  <nav class="toc" aria-label="Settings">
+    <a href="#profile">Profile</a><a href="#security">Security</a><a href="#connected">Connected accounts</a>
+    <a href="#plan">Plan and usage</a><a href="#data">Your data</a>
+    <a href="/app">← Back to app</a>
+    <button class="link-btn" id="logout" type="button">Log out</button>
+  </nav>
+  <div class="panels">
+    <section class="card glass" id="profile">
+      <header class="who">{{ avatar(user, "large") }}
+        <div><h1>{{ user.name or "Your profile" }}</h1>
+          <p class="muted">{{ user.email }}
+            {% if user.verified or can_email %}· <span class="badge">{{ "Confirmed" if user.verified else "Not confirmed" }}</span>{% endif %}</p></div>
+      </header>
+      {% if not user.verified and can_email %}
+      <form class="stack" data-url="/api/auth/resend">
+        <p class="muted">Confirm your email to get your full daily allowance.</p>
+        <p class="note" role="status" hidden></p>
+        <button class="btn" type="submit">Send the confirmation email again</button>
+      </form>
+      {% endif %}
+      <form class="stack" data-url="/api/account" data-method="PATCH" data-then="reload">
+        <label>Name<input name="name" maxlength="60" autocomplete="name" value="{{ user.name }}"></label>
+        <p class="note" role="status" hidden></p>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </section>
+
+    <section class="card glass" id="security">
+      <h2>Security</h2>
+      <form class="stack" data-url="/api/account/password" data-then="reload">
+        {% if user.password %}<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+        <label>{{ "New password" if user.password else "Set a password" }}<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+        <p class="note" role="status" hidden></p>
+        <button class="btn" type="submit">Save password</button>
+      </form>
+      <hr>
+      {% if can_email %}
+      <form class="stack" data-url="/api/account/email">
+        <label>New email<input type="email" name="email" required maxlength="254"></label>
+        {% if user.password %}<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+        <p class="note" role="status" hidden></p>
+        <button class="btn" type="submit">Change email</button>
+      </form>
+      <hr>
+      {% endif %}
+      <form class="stack" data-url="/api/account/logout-all">
+        <p class="muted">Lost a device? Sign out everywhere except here.</p>
+        <p class="note" role="status" hidden></p>
+        <button class="btn" type="submit">Sign out other devices</button>
+      </form>
+    </section>
+
+    <section class="card glass" id="connected">
+      <h2>Connected accounts</h2>
+      {% for name, label in providers.items() %}
+      <form class="row" data-url="/api/account/providers/{{ name }}" data-method="DELETE" data-then="reload">
+        <strong>{{ label }}</strong>
+        <p class="note" role="status" hidden></p>
+        {% if name in linked %}<button class="btn" type="submit">Disconnect</button>
+        {% else %}<a class="btn" href="{{ url_for('oauth.start', provider=name) }}">Connect</a>{% endif %}
+      </form>
+      {% else %}
+      <p class="muted">Google and GitHub sign-in are not set up on this site.</p>
+      {% endfor %}
+    </section>
+
+    <section class="card glass" id="plan">
+      <h2>Plan and usage</h2>
+      <dl class="facts">
+        <dt>Plan</dt><dd>{{ limits.label }}</dd>
+        <dt>Questions today</dt><dd>{{ used }} of {{ limits.questions }}</dd>
+        <dt>Projects</dt><dd>{{ projects }} of {{ limits.projects }}</dd>
+        <dt>Sources per project</dt><dd>{{ limits.sources }}</dd>
+      </dl>
+      <progress value="{{ used }}" max="{{ limits.questions }}" aria-label="Questions used today"></progress>
+    </section>
+
+    <section class="card glass" id="data">
+      <h2>Your data</h2>
+      <p class="muted">Download your projects, file names and chats as one JSON file.</p>
+      <div class="actions"><a class="btn" href="/api/account/export" download><svg><use href="#i-download"/></svg>Export my data</a></div>
+      <hr>
+      <h2>Delete account</h2>
+      <p class="muted">Removes your account, projects, documents and chats. This cannot be undone.</p>
+      <form class="stack" id="delete-form" data-url="/api/account" data-method="DELETE" data-then="/">
+        {% if user.password %}<label>Confirm with your password<input type="password" name="password" autocomplete="current-password" required></label>
+        {% else %}<label>Type DELETE to confirm<input name="confirm" required autocomplete="off"></label>{% endif %}
+        <p class="note" role="status" hidden></p>
+        <button class="btn btn-danger" type="submit">Delete my account</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

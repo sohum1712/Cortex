@@ -1,295 +1,362 @@
 <div align="center">
 
-# CORTEX
+# Cortex
 
-**Your documents, answered — no hallucinations.**
+**Your documents, answered — with citations you can check.**
 
-A personal knowledge base powered by Retrieval-Augmented Generation.
-Upload your documents. Ask anything. Get answers grounded in what you actually gave it — with full conversation memory, and nothing invented.
+A Retrieval-Augmented Generation (RAG) web app: add documents or web pages, ask in plain language, and open the exact passage behind each answer.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-000000?style=flat-square&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Backend-Flask-000000?style=flat-square&logo=flask&logoColor=white)
-![Groq](https://img.shields.io/badge/LLM-Groq%20%2F%20Llama%203.1-000000?style=flat-square)
-![Ollama](https://img.shields.io/badge/Embeddings-Ollama%20%2F%20mxbai--embed--large-000000?style=flat-square)
-![ChromaDB](https://img.shields.io/badge/Vector%20Store-ChromaDB-000000?style=flat-square)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)
+![Groq](https://img.shields.io/badge/LLM-Groq-000000?style=flat-square)
+![ChromaDB](https://img.shields.io/badge/Vector%20store-ChromaDB-000000?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square)
+
+![Cortex landing page](docs/screenshots/01-landing.png)
 
 </div>
 
 ---
 
-## Why Cortex
+## Contents
 
-Every team and every person accumulates documents faster than anyone can actually read them — policies, notes, reports, research, contracts. Searching them usually means `Ctrl+F` and hoping you guessed the right keyword, or reading the whole thing end to end.
+[Screenshots](#screenshots) · [Features](#features) · [Workflow](#workflow) · [Tech stack](#tech-stack) · [Services used](#services-used) · [Project structure](#project-structure) · [API routes](#api-routes) · [Run locally](#run-locally) · [Configuration](#configuration) · [Deploy](#deploy) · [Security and privacy](#security-and-privacy) · [Limitations](#limitations) · [Roadmap](#roadmap)
 
-Cortex takes a different approach. Upload your documents once, then just **ask** — and keep asking. It retrieves the exact relevant passages, hands them to a language model, and answers using only that content, while remembering the flow of your conversation. If the answer isn't in your documents, it says so — it doesn't guess.
+## Screenshots
 
----
+![Full landing page](docs/screenshots/02-landing-full.png)
+
+| Empty workspace | Sources added |
+|---|---|
+| ![Empty workspace](docs/screenshots/03-workspace-empty.png) | ![Sources added](docs/screenshots/04-ready.png) |
+
+| Cited answer with the source margin | Library panel |
+|---|---|
+| ![Cited answer](docs/screenshots/06-cited-answer.png) | ![Library panel](docs/screenshots/05-library.png) |
+
+| Sign up | Account |
+|---|---|
+| ![Sign up](docs/screenshots/08-signup.png) | ![Profile and settings](docs/screenshots/09-account-full.png) |
+
+| Privacy policy | Page not found |
+|---|---|
+| ![Privacy policy](docs/screenshots/11-privacy.png) | ![Page not found](docs/screenshots/10-not-found.png) |
+
+![Dark theme](docs/screenshots/07-dark.png)
+
+| Mobile workspace | Mobile library | Mobile landing |
+|---|---|---|
+| <img src="docs/screenshots/12-mobile-app.png" width="250" alt="Mobile workspace"> | <img src="docs/screenshots/13-mobile-library.png" width="250" alt="Mobile library"> | <img src="docs/screenshots/14-mobile-landing.png" width="250" alt="Mobile landing page"> |
+
+*The documents and account in these screenshots are fictional, and the answers in them are scripted test replies.*
 
 ## Features
 
-| | |
-|---|---|
-| 📥 **Multi-format ingestion** | Upload PDF files, one at a time or in batches |
-| ✂️ **Smart chunking** | Documents are split into overlapping, context-aware chunks for precise retrieval |
-| 🔎 **Semantic search** | ChromaDB-powered vector search finds meaning, not just matching keywords |
-| 🧹 **Automatic deduplication** | SHA-256 content hashing skips re-embedding documents you've already indexed |
-| 🧠 **Grounded reasoning** | Answers strictly from retrieved context — zero hallucination by design |
-| 💬 **Persistent conversations** | Full chat history is saved locally, so follow-up questions keep context |
-| ⚡ **Streaming responses** | Answers stream in token-by-token instead of appearing all at once |
-| 📌 **Full traceability** | Every answer shows exactly which document, chunk, and page it came from |
-| 🎛️ **Configurable via env vars** | Every setting can be overridden without touching code |
+**How it answers**
 
----
+- Starts with the direct answer, bolds the key figure, and uses a table for comparisons
+- Says what is missing instead of guessing, and knows which files you have loaded
+- Each passage carries its file name and section heading, so similar documents are not mixed up
+- Small projects are read whole; larger ones use hybrid search, with more passages for "compare" and "list all" questions
+- Follow-ups such as "and in Canada?" are searched together with the previous question
+- Keeps web and email addresses that are only clickable links in a PDF or Word file
+- Suggests two next questions, and lets you limit a question to chosen files
 
-## Architecture
+Files added before this version need to be uploaded again to get headings and link addresses.
 
-Cortex follows a clean **Flask application-factory pattern**, separating the web layer, business logic, and core RAG engine into distinct modules.
+**Everything else**
+
+- **Sources:** PDF (with OCR for scans), Word, text, Markdown, web pages, and a built-in sample.
+- **Cited answers:** numbered citations open the passage, with the PDF page number.
+- **Hybrid search:** meaning (vectors) plus exact words (BM25), merged by rank.
+- **Projects and chats:** separate document sets, several saved chats each, Markdown export.
+- **Guest or account:** try without signing up; creating an account keeps your work.
+- **Plans and limits:** daily question limits per plan and for the whole site.
+- **Site:** landing page, privacy, terms, 404, icons, web app manifest, social share image.
+- **Themes:** light and dark, desktop and mobile, keyboard friendly.
+
+### Plans
+
+| | Guest | Free account | Pro |
+|---|---|---|---|
+| Questions per day | 20 | 100 | 1000 |
+| Projects | 2 | 10 | 50 |
+| Sources per project | 5 | 20 | 100 |
+
+### Accounts
+
+- Sign up with email and password, or continue with Google or GitHub
+- Email confirmation and "forgot password" links (needs a Brevo key)
+- Profile and settings: name, password, email change, connected accounts, sign out other devices, data export, delete account
+- Until an email is confirmed, an account gets the guest question limit (only when email is set up)
+
+Pro has no payment flow yet. An administrator assigns it:
+
+```bash
+python manage.py set-plan someone@example.com pro
+```
+
+## Workflow
+
+```mermaid
+flowchart LR
+    L[Landing /] --> A[Workspace /app<br/>as guest]
+    L --> S[/signup/]
+    A --> P[Pick or create<br/>a project]
+    P --> D[Add sources]
+    D --> C[Ask in a chat]
+    C --> V[Open citations]
+    V --> C
+    A --> S
+    S --> A2[Same projects,<br/>higher limits] --> AC[/account/]
+```
+
+### Indexing and answering
 
 ```mermaid
 flowchart TB
-    subgraph Frontend["🖥️ Frontend"]
-        UI[index.html]
-        CSS[cortex.css]
-        JS[cortex.js]
-    end
-
-    subgraph Backend["⚙️ Backend — Flask"]
-        Factory[factory.py<br/>create_app]
-        Routes[routes.py<br/>route handlers]
-        Services[services.py<br/>LLM + conversation singletons]
-    end
-
-    subgraph Core["🧠 Core — RAG Engine"]
-        LLM[llm_rag.py<br/>lazy ChatGroq, streaming]
-        Vector[vector_store.py<br/>lazy ChromaDB, SHA-256 dedup]
-        Conv[conversation.py<br/>JSON persistence]
-    end
-
-    subgraph External["☁️ / 💻 External"]
-        Groq[Groq API<br/>LLM generation]
-        Ollama[Ollama local<br/>mxbai-embed-large embeddings]
-    end
-
-    subgraph Storage["💾 Local Storage"]
-        Uploads[(data/uploads)]
-        Index[(data/index)]
-    end
-
-    UI --> JS --> Routes
-    Factory --> Routes
-    Routes --> Services
-    Services --> LLM
-    Services --> Vector
-    Services --> Conv
-    LLM --> Groq
-    Vector --> Ollama
-    Vector --> Index
-    LLM --> Uploads
-    Conv --> Uploads
+    F[File or link] --> X[Extract text<br/>pypdf, OCR, DOCX, HTML]
+    X --> K[Chunks: 800 chars, 100 overlap]
+    K --> E[Embed: all-MiniLM-L6-v2 ONNX]
+    E --> DB[(SQLite or Postgres<br/>text and vectors)]
+    Q[Question] --> M{Summary request?}
+    M -- yes --> O[Passages spread over all sources]
+    M -- no --> H[Vector search + BM25<br/>rank fusion]
+    DB --> O
+    DB --> H
+    O --> PR[Rules + history + numbered passages]
+    H --> PR
+    PR --> G[Groq] --> R[Streamed answer with citations] --> SQ[(Database)]
 ```
 
-### Request flow
+## Tech stack
 
-**Indexing — when a document is uploaded:**
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.11+, Flask (app factory), Gunicorn (1 process, 8 threads) |
+| RAG | LangChain (`langchain-core`, `langchain-groq`, text splitters) |
+| Search | Cosine similarity with NumPy + BM25 keyword ranking |
+| Database | SQLite locally, Postgres when `DATABASE_URL` is set |
+| Auth | Email and password (scrypt), Google and GitHub OAuth, signed cookie |
+| OCR | Tesseract (in the Docker image) |
+| Embeddings | all-MiniLM-L6-v2 on ONNX Runtime (in process, no PyTorch) |
+| LLM | Groq, default `openai/gpt-oss-20b` |
+| Parsing | pypdf, BeautifulSoup, requests |
+| Frontend | Plain HTML, CSS and JavaScript; marked + DOMPurify for Markdown |
+| Embedding runtime | The ONNX model and tokenizer bundled with the `chromadb` package |
 
-```
-Upload → routes.py → services.py → vector_store.py
-       → SHA-256 dedup check → chunk → Ollama embed → ChromaDB index (data/index/chroma/)
-```
+## Services used
 
-**Querying — every time a question is asked:**
+| Service | Purpose | Key needed | What is sent |
+|---|---|---|---|
+| [Groq API](https://console.groq.com) | Writes answers | `GROQ_API_KEY` | Question, recent chat, retrieved passages |
+| Chroma model bucket (AWS S3) | One-time embedding model download (~80 MB) | No | Nothing |
+| jsDelivr CDN | marked and DOMPurify scripts | No | Standard browser request |
+| Google Fonts | Inter and Space Grotesk | No | Standard browser request |
+| Neon (hosted) | Postgres database | `DATABASE_URL` | Accounts, document text, chats |
+| Brevo | Confirmation and reset emails | `BREVO_API_KEY` | Recipient address and the message |
+| Google, GitHub | Social sign-in | Client ID and secret | The sign-in request |
+| Sentry (optional) | Error reports | `SENTRY_DSN` | Error details, no request bodies |
+| Render or Railway (optional) | Hosting | Account | Your code |
 
-```
-Ask → routes.py → services.py → conversation.py (load history)
-    → vector_store.py (Ollama embed query → retrieve top chunks)
-    → similarity threshold check (skip Groq if no relevant content found)
-    → llm_rag.py (stream answer via Groq API)
-    → conversation.py (save turn) → streamed response to frontend
-```
-
-Cortex answers **only** from what's inside the retrieved chunks. If nothing relevant is found, it responds with:
-
-> *"I could not find this in the uploaded documents."*
-
----
-
-## Tech Stack
-
-| Layer | Technology | Role |
-|---|---|---|
-| Language | Python 3.11+ | Core language |
-| Backend | Flask (app factory pattern) | Routing, request handling |
-| WSGI server | Gunicorn | Production-grade server (replaces `flask run`) |
-| Frontend | HTML + custom CSS/JS | Black & white, glassmorphic single-page UI |
-| Config | `config.py` + env-var overrides | Centralized, override-friendly settings |
-| LLM | Groq API (llama-3.1-8b-instant) | Generates grounded, streamed answers |
-| Embeddings | Ollama — mxbai-embed-large | Local embedding, runs entirely on your machine |
-| Vector Store | ChromaDB, lazy-loaded | Persistent local similarity search |
-| Deduplication | SHA-256 hashing | Skips re-indexing identical content |
-| Conversation Memory | JSON persistence | Keeps chat history across sessions |
-| Storage | Local filesystem | `data/uploads/` and `data/index/` |
-
----
-
-## Project Structure
+## Project structure
 
 ```
-cortex/
-├── app.py                    # Thin entry point (dev / direct run)
-├── wsgi.py                   # Gunicorn / WSGI entry point
-├── gunicorn.conf.py          # Production Gunicorn settings
-├── config.py                 # All settings + env-var overrides
-├── requirements.txt
-├── .env.example              # Copy to .env and fill in GROQ_API_KEY
-├── .gitignore
-│
+├── app.py · wsgi.py · manage.py · config.py
 ├── backend/
-│   ├── __init__.py
-│   ├── factory.py             # create_app()
-│   ├── routes.py              # All route handlers
-│   └── services.py            # LLM + conversation singletons
-│
+│   ├── factory.py      # app setup, security headers, monitoring
+│   ├── pages.py        # HTML pages, favicon, manifest, robots
+│   ├── auth.py         # passwords, email links, account settings
+│   ├── oauth.py        # Google and GitHub sign-in
+│   ├── mail.py         # account emails
+│   ├── routes.py       # projects, sources, chats, questions
+│   ├── services.py     # guests and users, plans, limits, cleanup
+│   ├── db.py           # queries
+│   └── web.py          # request helpers, cross-site check
 ├── core/
-│   ├── __init__.py
-│   ├── llm_rag.py             # Lazy ChatGroq, streaming, error handling
-│   ├── vector_store.py        # Lazy FAISS, SHA-256 dedup, Ollama embeddings
-│   └── conversation.py        # JSON persistence
-│
+│   ├── loaders.py      # PDF, OCR, DOCX, text, safe web fetching
+│   ├── database.py     # SQLite / Postgres and the schema
+│   ├── embeddings.py · chunking.py · vector_store.py · ranking.py
+│   ├── llm_rag.py      # retrieval, prompt, streaming
+│   └── sample.py
 ├── frontend/
-│   ├── templates/
-│   │   └── index.html
-│   └── static/
-│       ├── css/cortex.css
-│       ├── js/cortex.js
-│       └── favicon.svg
-│
-└── data/
-    ├── uploads/.gitkeep
-    └── index/.gitkeep
+│   ├── templates/      # base, landing, app, auth, forgot, reset, account, notice, privacy, terms, 404
+│   └── static/         # css, js, icons, img, favicon.svg
+├── tests/ · eval/ · docs/screenshots/
+└── Dockerfile · render.yaml · railway.toml · gunicorn.conf.py
 ```
 
----
+## API routes
 
-## Getting Started
+**Pages:** `/` · `/app` · `/login` · `/signup` · `/forgot` · `/reset` · `/notice/<kind>` · `/account` · `/pricing` · `/privacy` · `/terms`
+**Files:** `/favicon.ico` · `/site.webmanifest` · `/robots.txt`
 
-### 1. Clone and set up your environment
+| Method | Route | Body |
+|---|---|---|
+| GET | `/api/health` | |
+| GET | `/api/state?project=&chat=` | |
+| POST | `/api/auth/signup`, `/api/auth/login` | `{"email","password"}` |
+| POST | `/api/auth/logout` | |
+| POST | `/api/auth/forgot` | `{"email"}` |
+| POST | `/api/auth/reset` | `{"token","password"}` |
+| POST | `/api/auth/resend` | |
+| GET | `/verify`, `/confirm-email` | `?token=` from the email |
+| GET | `/auth/<google\|github>` and `/callback` | OAuth |
+| PATCH | `/api/account` | `{"name"}` |
+| POST | `/api/account/password` | `{"current","password"}` |
+| POST | `/api/account/email` | `{"email","current"}` |
+| POST | `/api/account/logout-all` | |
+| DELETE | `/api/account/providers/<name>` | |
+| GET | `/api/account/export` | |
+| DELETE | `/api/account` | `{"password"}` or `{"confirm":"DELETE"}` |
+| POST | `/api/projects` | `{"name"}` |
+| PATCH, DELETE | `/api/projects/<pid>` | `{"name"}` for PATCH |
+| POST | `/api/projects/<pid>/upload` | multipart `files` |
+| POST | `/api/projects/<pid>/url` | `{"urls":[…]}` (max 5) |
+| POST | `/api/projects/<pid>/sample` | |
+| DELETE | `/api/projects/<pid>/sources/<sid>` | |
+| POST | `/api/projects/<pid>/chats` | |
+| DELETE | `/api/chats/<cid>` | |
+| POST | `/api/chats/<cid>/messages` | `{"message", "sources"?}`, answered as Server-Sent Events |
 
-```bash
-git clone <your-repo-url> cortex
-cd cortex
+Events: `{"sources":[…]}`, then `{"token":"…"}` repeated, then `{"done":true}` or `{"error":"…"}`.
+Errors are JSON `{"error":"…"}` with status 400, 401, 403, 404, 409, 413, 429 or 503.
+
+## Run locally
+
+Get a free API key at [console.groq.com](https://console.groq.com).
+
+**Windows (PowerShell)**
+
+```powershell
 python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
+venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-### 2. Get a Groq API key
-
-Groq provides a **free tier** — no credit card required.
-
-1. Go to [console.groq.com](https://console.groq.com) and sign up.
-2. Create an API key under **API Keys**.
-3. Copy `.env.example` to `.env` and paste your key:
-
-```bash
-cp .env.example .env
-# then edit .env and set GROQ_API_KEY=<your-key>
-```
-
-### 3. Install Ollama (for embeddings)
-
-Ollama still runs locally to generate document embeddings. Download it from [ollama.com/download](https://ollama.com/download), then:
-
-```bash
-ollama --version
-ollama serve
-```
-
-### 4. Pull the embedding model
-
-```bash
-ollama pull mxbai-embed-large
-```
-
-> **Note:** You no longer need `llama3.2:3b`. Chat generation now runs through Groq. Only the embedding model needs to be pulled locally.
-
-### 5. Configure (optional)
-
-All settings in `config.py` can be overridden via environment variables in your `.env` file:
-
-```bash
-GROQ_MODEL=llama-3.1-8b-instant   # or any model available on Groq
-EMBED_MODEL=mxbai-embed-large
-TOP_K=5
-CHUNK_SIZE=800
-CHUNK_OVERLAP=100
-```
-
-### 6. Run Cortex
-
-**Development:**
-
-```bash
+Copy-Item .env.example .env   # then put your GROQ_API_KEY in .env
 python app.py
 ```
 
-**Production (Gunicorn):**
+**macOS / Linux**
 
 ```bash
-gunicorn -c gunicorn.conf.py wsgi:application
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # then put your GROQ_API_KEY in .env
+python app.py
 ```
 
-Open `http://localhost:5000` (or the host/port you configured).
+Open http://localhost:5000. The first document you add downloads the embedding model once.
 
----
+**Tests**
 
-## Production checklist
+```bash
+python -m unittest discover -s tests -v
+```
 
-| | Item |
-|---|---|
-| ✅ | Set a strong random `SECRET_KEY` in `.env` — `python -c "import secrets; print(secrets.token_hex(32))"` |
-| ✅ | Set `FLASK_DEBUG=false` (default) |
-| ✅ | Never commit `.env` — it is in `.gitignore` |
-| ✅ | Run behind a reverse proxy (nginx, Caddy) for TLS termination |
-| ✅ | Tune `GUNICORN_WORKERS` to `2 × CPU + 1` for your server |
+**Retrieval quality** (30 questions on fictional documents, in `eval/questions.json`)
 
----
+```bash
+python eval/run_eval.py             # search only
+python eval/run_eval.py --answers   # also asks the model; uses Groq quota
+python eval/hard.py --retrieval     # similar documents and follow-ups; free
+python eval/hard.py                 # the same, scoring the model's answers (14 requests)
+```
 
-## Using Cortex
+On this set both plain vector search and hybrid search find the right passage in the top 3 for 30 of 30 questions (28 ranked first). The set is too easy to show a difference, so add questions from your own documents.
 
-1. **Upload** one or more PDF documents from the interface.
-2. Wait for indexing — duplicate files are automatically skipped via SHA-256 hash check.
-3. Type a question and send it — the answer **streams in live**.
-4. Ask follow-up questions — Cortex remembers the conversation.
-5. Check the sources shown with each answer to see exactly where it came from.
+`eval/hard.py --retrieval` uses four near-identical handbooks: the model is given the needed text for 11 of 11 questions (10 of 11 with an approximation of the earlier search). The full answer score for this version has not been measured yet.
 
----
+With `--answers` (model `openai/gpt-oss-20b`), 30 of 30 replies included a citation and none said the answer was missing (measured on the previous version of the prompt). The script does not check that each answer is correct.
 
-## Design Principles
+## Configuration
 
-- **Grounded, not generative.** Cortex never answers from general knowledge — only from what you gave it.
-- **Transparent.** Every answer is traceable back to its exact source.
-- **Lazy by design.** Models and indexes load only when needed, keeping startup fast.
-- **Fail clearly.** A missing API key or network error surfaces as a readable message in the UI, not a stack trace.
-- **Simple over clever.** Clean separation between web layer, services, and core engine — easy to read, easy to extend.
+| Variable | Default | Meaning |
+|---|---|---|
+| `GROQ_API_KEY` | — | Required |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` | Any Groq chat model |
+| `GROQ_FALLBACK_MODELS` | `openai/gpt-oss-120b,llama-3.3-70b-versatile` | Tried in order when a model is rate limited or missing |
+| `SECRET_KEY` | generated into `DATA_DIR` | Signs the workspace cookie; set it in production |
+| `COOKIE_SECURE` | `false` | `true` behind HTTPS |
+| `TRUST_PROXY` | `0` | Reverse proxies in front (1 on Render and Railway) |
+| `DATA_DIR` | `./data` | Where local data is stored |
+| `DATABASE_URL` | — | Postgres connection string; empty uses SQLite |
+| `PUBLIC_URL` | — | Site address used in email and sign-in links (Render sets it) |
+| `BREVO_API_KEY`, `MAIL_FROM` | — | Turn on confirmation and reset emails |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | Turn on Google sign-in |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | — | Turn on GitHub sign-in |
+| `WORKSPACE_TTL_DAYS` | `30` | Delete unused guest projects at startup; `0` keeps them |
+| `GUEST_` / `FREE_` / `PRO_DAILY_QUESTIONS` | `20` / `100` / `1000` | Questions per day per plan |
+| `DAILY_QUESTION_LIMIT` | `2000` | Questions per day for the whole site |
+| `AUTH_PER_MINUTE` | `10` | Sign-up and login attempts per IP |
+| `CONTACT_EMAIL` | — | Shown on privacy and terms pages |
+| `SENTRY_DSN` | — | Error monitoring |
+| `OCR_MAX_PAGES` | `30` | Scanned pages read per PDF; `0` disables |
+| `MAX_UPLOAD_MB` / `MAX_SOURCES` | `20` / `20` | Per request / per project on the Free plan |
+| `CHAT_PER_MINUTE` / `INGEST_PER_MINUTE` | `20` / `10` | Per IP address |
+| `TOP_K`, `CHUNK_SIZE`, `CHUNK_OVERLAP` | `8`, `800`, `100` | Retrieval tuning |
+| `FULL_CONTEXT_CHARS` | `10000` | Projects with less text than this are sent to the model whole |
+| `EMBED_CACHE_DIR` | `~/.cache/chroma/…` | Embedding model location |
+| `EMBED_PROVIDER` | `onnx` | `ollama` for local development (install `langchain-ollama`) |
 
----
+A local `.env` file takes priority over variables already set on your machine.
+
+## Deploy
+
+### Free: Render + Neon + Brevo
+
+The app peaked at about **290 MB** in a local test, inside Render's 512 MB free instance. Render's free disk is wiped on restart, so data goes to Neon, and it blocks email ports, so mail goes through Brevo's API.
+
+1. **Neon** ([neon.com](https://neon.com)): create a project and copy the connection string.
+2. **Brevo** ([brevo.com](https://www.brevo.com)): verify a sender address and create an API key.
+3. **Render**: push to GitHub, then New → Blueprint → select the repo. Enter `GROQ_API_KEY`, `DATABASE_URL`, `BREVO_API_KEY`, `MAIL_FROM`.
+4. **Google** ([console.cloud.google.com](https://console.cloud.google.com/apis/credentials)): create an OAuth client of type "Web application" with redirect URL `https://YOUR-APP.onrender.com/auth/google/callback`.
+5. **GitHub** ([github.com/settings/developers](https://github.com/settings/developers)): create an OAuth app with callback `https://YOUR-APP.onrender.com/auth/github/callback`.
+6. Add both IDs and secrets in Render. In the Render shell or locally with the same variables, run `python manage.py check`.
+
+Free-tier trade-offs: the service sleeps when idle, so the first visit is slow; Neon, Brevo and Groq each have their own limits; scanned PDFs are not read without the Docker image.
+
+### Other hosts
+
+```bash
+docker build -t cortex .
+docker run -p 5000:5000 -e GROQ_API_KEY=your_key -e SECRET_KEY=long_random_string \
+  -e COOKIE_SECURE=false -e TRUST_PROXY=0 -v cortex-data:/app/data cortex
+```
+
+Without `DATABASE_URL`, keep `DATA_DIR` on persistent storage. Keep one Gunicorn process: the rate limiter is in memory.
+
+### Before you launch
+
+- [ ] Run `python manage.py check` against the production settings.
+- [ ] Sign up, receive both emails, and try Google and GitHub sign-in on the live site.
+- [ ] Set `CONTACT_EMAIL` and have the privacy policy and terms checked for your country.
+- [ ] Watch the Groq limits: `openai/gpt-oss-20b` allowed 100 requests a day on the tier used in development, shared by all visitors.
+
+## Security and privacy
+
+- Uploaded files are not stored; extracted text, vectors and chats are kept until deleted or expired.
+- Guests and accounts can reach only their own projects and chats.
+- Passwords are stored as salted scrypt hashes. Login and sign-up are rate limited.
+- Web links to private or internal addresses are blocked. DNS rebinding could still get past this, so restrict outbound traffic if the host has a private network.
+- Model output is sanitised; a Content Security Policy and cross-site request check are on.
+- Never commit `.env`. Rotate any key that has been shared.
+
+## Limitations
+
+- Projects added before storage moved into the database must be uploaded again.
+- No payments.
+- One server instance only.
+- OCR is English only and needs the Docker image (or a local Tesseract).
+- Web pages that need JavaScript or a login cannot be read.
+- Answers can be wrong; check the cited passage.
 
 ## Roadmap
 
-- [ ] OCR support for scanned documents
-- [ ] Image understanding
-- [ ] Hybrid search (keyword + semantic)
-- [ ] Multiple knowledge base collections
-- [ ] Voice input
-- [ ] Export chat conversations
-- [x] ~~Chat history~~ — done via `conversation.py`
-- [x] ~~Streaming responses~~ — done via lazy `ChatGroq` streaming
+- [ ] Payments for the Pro plan
+- [ ] Cross-encoder re-ranking
+- [ ] pgvector and Redis, to run more than one instance
+- [ ] Self-host fonts and scripts
 
----
+## License
 
-<div align="center">
-
-**Cortex** — your documents, answered.
-
-</div>
+[MIT](LICENSE)

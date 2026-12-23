@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "_art.html" as art %}
+{% block content %}
+<section class="lede">
+  <div>
+    <p class="kicker">A reading companion for your files</p>
+    <h1>Your documents,<br><em>answered.</em></h1>
+    <p>Drop in a report, a contract or a web page. Ask in plain language, then open the exact line the answer came from.</p>
+    <div class="actions">
+      <a class="btn btn-primary btn-large" href="/app">Start reading<svg><use href="#i-send"/></svg></a>
+      <a class="btn btn-large" href="/signup">Create an account</a>
+    </div>
+    <p class="fine">No sign-up needed to try it.</p>
+  </div>
+  {{ art.hero() }}
+</section>
+
+<div class="ticker" aria-label="Supported sources">
+  <p><span>PDF</span><span>Scanned pages</span><span>Word</span><span>Markdown</span><span>Plain text</span><span>Web pages</span></p>
+</div>
+
+<section class="story" id="how">
+  <h2>From a pile of pages to one checked answer</h2>
+  <ol class="timeline">
+    <li><div><b>Add</b><h3>Bring your reading</h3><p>Upload files or paste a link. Each project keeps its own shelf of sources, so topics never mix.</p></div>{{ art.add() }}</li>
+    <li><div><b>Ask</b><h3>Question it like a colleague</h3><p>Ask for a number, a summary or a follow-up. Search matches meaning and exact words, so codes and names are found.</p></div>{{ art.ask() }}</li>
+    <li><div><b>Verify</b><h3>Read the source line</h3><p>Every answer carries numbered citations. Select one to see the passage and its page beside the conversation.</p></div>{{ art.verify() }}</li>
+  </ol>
+</section>
+
+<section class="screen">
+  <h2>The answer in the middle, the evidence in the margin</h2>
+  <figure class="window glass">
+    <figcaption><i></i><i></i><i></i><span>cortex — workspace</span></figcaption>
+    <img src="{{ url_for('static', filename='img/preview.png') }}" width="1440" height="900" loading="lazy"
+         alt="The Cortex workspace showing a cited answer with its source passage in the right margin">
+  </figure>
+</section>
+
+<section class="ledger" id="plans">
+  <h2>Plans</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th>{% for plan in plans.values() %}<th scope="col">{{ plan.label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td>Free</td><td>Free</td><td>Coming soon</td></tr>
+        <tr><th scope="row">Questions a day</th>{% for plan in plans.values() %}<td>{{ plan.questions }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Projects</th>{% for plan in plans.values() %}<td>{{ plan.projects }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Sources per project</th>{% for plan in plans.values() %}<td>{{ plan.sources }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Use on any device</th><td>—</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th></th><td><a class="btn" href="/app">Try now</a></td><td><a class="btn btn-primary" href="/signup">Sign up</a></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="faq">
+  <h2>Fair questions</h2>
+  <div>
+    <details><summary>Do you keep my files?</summary><p>No. The text is extracted and indexed, then the file is discarded. You can delete the text at any time.</p></details>
+    <details><summary>What leaves the server?</summary><p>Your question, recent chat and the few passages needed to answer it are sent to Groq, which runs the language model.</p></details>
+    <details><summary>Can it be wrong?</summary><p>Yes. That is why each answer links to its sources.</p></details>
+    <details><summary>Are scanned PDFs supported?</summary><p>Yes, when the server has text recognition installed, as the Docker build does. It reads English.</p></details>
+  </div>
+</section>
+
+<section class="closer">
+  <h2>Stop searching. Start asking.</h2>
+  <a class="btn btn-large" href="/app">Open Cortex<svg><use href="#i-send"/></svg></a>
+</section>
+{% endblock %}

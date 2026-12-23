@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password — Cortex{% endblock %}
+{% block content %}
+<section class="account glass">
+  <h1>Choose a new password</h1>
+  <form class="stack" data-url="/api/auth/reset" data-then="/app">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>New password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+    <p class="note" role="status" hidden></p>
+    <button class="btn btn-primary btn-large" type="submit">Save and sign in</button>
+  </form>
+  <p class="muted"><a href="/forgot">Ask for a new link</a></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/account.js') }}"></script>{% endblock %}

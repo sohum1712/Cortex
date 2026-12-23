@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% import "_art.html" as art %}
+{% block title %}Workspace — Cortex{% endblock %}
+{% block body_class %}workspace{% endblock %}
+{% block body %}
+<div class="app" data-max-mb="{{ max_mb }}" id="app">
+  <header class="nav glass">
+    <a class="brand" href="/">Cortex<span></span></a>
+    <div class="project-row">
+      <select id="project" aria-label="Project"></select>
+      <button class="icon-btn" id="new-project" title="New project" aria-label="New project"><svg><use href="#i-plus"/></svg></button>
+      <button class="icon-btn hide-small" id="rename-project" title="Rename project" aria-label="Rename project"><svg><use href="#i-edit"/></svg></button>
+      <button class="icon-btn hide-small" id="delete-project" title="Delete project" aria-label="Delete project"><svg><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="nav-actions">
+      <p class="progress" id="progress" role="status" hidden></p>
+      <label class="pill" id="nav-upload" for="file-input" tabindex="0"><svg><use href="#i-upload"/></svg><span>Upload</span></label>
+      <button class="pill pill-solid" id="new-chat"><svg><use href="#i-plus"/></svg><span>New chat</span></button>
+      <button class="pill" id="open-chats"><svg><use href="#i-chat"/></svg><span>Chats</span></button>
+      <button class="pill" id="open-sidebar"><svg><use href="#i-folder"/></svg><span>Files</span><b id="source-count">0</b></button>
+      <button class="icon-btn" id="export-chat" aria-label="Export chat" title="Export chat as Markdown" hidden><svg><use href="#i-download"/></svg></button>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch light or dark theme"><svg><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+  <input type="file" id="file-input" class="visually-hidden" accept=".pdf,.docx,.txt,.md" multiple tabindex="-1">
+
+  <div class="stage">
+    <nav class="rail" aria-label="Chat history">
+      <h2>Chats</h2>
+      <ul class="rail-list" id="rail-chats"></ul>
+      <div class="meter">
+        <div class="usage"><span id="plan-label"></span><span id="usage-label"></span></div>
+        <progress id="usage-bar" value="0" max="1" aria-label="Questions used today"></progress>
+        <a class="link-btn profile" id="account-link" href="/signup">Create a free account</a>
+        <a class="link-btn" id="login-link" href="/login">Log in</a>
+      </div>
+    </nav>
+
+    <main class="center">
+      <div class="scroll" id="scroll">
+        <div class="column">
+          <p class="banner" id="verify-banner" hidden>Confirm your email to get your full daily allowance. <a href="/account">Resend the link</a></p>
+          <p class="topbar-title" id="topbar-title">Loading…</p>
+
+          <section class="hero" id="welcome" hidden>
+            {{ art.add() }}
+            <h1>Your documents, answered.</h1>
+            <p>Add a file and ask your first question.</p>
+            <div class="drop-hero glass" id="hero-drop">
+              <label class="btn btn-primary btn-large" for="file-input" id="hero-upload" tabindex="0"><svg><use href="#i-upload"/></svg>Choose files</label>
+              <span>or drop them anywhere · PDF, Word, TXT, Markdown · max {{ max_mb }} MB</span>
+              <div class="drop-alt">
+                <button class="link-btn" type="button" id="hero-link"><svg><use href="#i-link"/></svg>Add a web page</button>
+                <button class="link-btn" type="button" id="try-sample"><svg><use href="#i-book"/></svg>Try a sample document</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="hero" id="ready" hidden>
+            <h1>What would you like to know?</h1>
+            <p>Start with one of these, or type your own question.</p>
+            <div class="suggestions" id="suggestions">
+              <button>Summarize my documents</button>
+              <button>What are the key findings?</button>
+              <button>List the main topics</button>
+              <button>Which dates, numbers or limits are mentioned?</button>
+            </div>
+          </section>
+
+          <div id="chat" role="log" aria-live="polite" aria-label="Conversation"></div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <button class="jump" id="jump" type="button" hidden>Latest answer ↓</button>
+        <p class="scope" id="scope" hidden><span id="scope-text"></span><button class="link-btn" id="scope-all" type="button">Search all</button></p>
+        <form class="composer glass" id="composer">
+          <button class="icon-btn" type="button" id="attach" aria-label="Add files" title="Add files"><svg><use href="#i-clip"/></svg></button>
+          <textarea id="question" rows="1" maxlength="2000" aria-label="Your question" disabled></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send" disabled><svg><use href="#i-send"/></svg></button>
+        </form>
+        <p class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · check the cited passages</p>
+      </div>
+    </main>
+
+    <aside class="margin" aria-label="Sources for the answer">
+      <div class="margin-inner glass">
+        <h2><svg><use href="#i-book"/></svg>Sources<span id="margin-count"></span></h2>
+        <div id="margin-empty" class="margin-empty">
+          <svg class="art" viewBox="0 0 120 90" aria-hidden="true"><rect x="28" y="8" width="56" height="72" rx="7" class="sheet"/><path d="M40 26h32M40 38h24" class="ink faint"/><rect x="36" y="48" width="40" height="11" rx="3" class="mark"/></svg>
+          <p>Passages behind the latest answer appear here.</p>
+        </div>
+        <ol id="margin-list"></ol>
+      </div>
+    </aside>
+  </div>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <aside class="drawer" id="sidebar" aria-label="Files and chats">
+    <div class="drawer-head">
+      <h2>Library</h2>
+      <button class="icon-btn" id="close-sidebar" aria-label="Close panel"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-sources" aria-controls="panel-sources" aria-selected="true">Files</button>
+      <button role="tab" id="tab-chats" aria-controls="panel-chats" aria-selected="false">Chats <span id="chat-count">0</span></button>
+    </div>
+    <div class="tab-panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources">
+      <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+        <svg><use href="#i-upload"/></svg>
+        <strong>Add files</strong>
+        <span>PDF, Word, TXT, MD · max {{ max_mb }} MB</span>
+      </label>
+      <form class="url-form" id="url-form">
+        <input type="url" id="url-input" placeholder="https://… add a web page" aria-label="Web page address" required>
+        <button class="btn" type="submit" id="url-button">Add</button>
+      </form>
+      <ul class="item-list" id="source-list"></ul>
+    </div>
+    <div class="tab-panel" id="panel-chats" role="tabpanel" aria-labelledby="tab-chats" hidden>
+      <ul class="item-list" id="chat-list"></ul>
+    </div>
+    <div class="drawer-foot only-small">
+      <button class="link-btn" type="button" data-click="rename-project"><svg><use href="#i-edit"/></svg>Rename project</button>
+      <button class="link-btn" type="button" data-click="delete-project"><svg><use href="#i-trash"/></svg>Delete project</button>
+      <a class="link-btn" href="/account">Account</a>
+    </div>
+  </aside>
+</div>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="dialog">
+  <form method="dialog">
+    <p id="dialog-text"></p>
+    <input id="dialog-input" maxlength="60" aria-label="Name">
+    <div class="dialog-actions">
+      <button class="btn" value="no" formnovalidate>Cancel</button>
+      <button class="btn" value="yes" id="dialog-yes">OK</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script async id="lib-marked" src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+<script async id="lib-purify" src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+<script src="{{ url_for('static', filename='js/answer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{
+ "documents": {
+  "Returns and warranty": "Returns and warranty policy (fictional)\nCustomers may return an unused product within 45 days of delivery for a full refund.\nOpened items carry a restocking fee of 12 percent.\nThe controller model LX-200 has a warranty of 3 years. The sensor model LX-310 has a warranty of 5 years.\nWater damage and unauthorised repairs are not covered.\nRefunds are paid to the original payment method within 10 business days.",
+  "Error codes": "Controller error codes (fictional)\nE-07 means the controller lost contact with a light sensor; check the cable.\nE-12 means the supply voltage dropped below 21 volts.\nE-31 means the internal temperature passed 70 degrees and dimming is limited.\nE-44 means the firmware update failed; hold the reset button for 8 seconds.\nA blinking green light means pairing mode. A solid red light means a hardware fault.",
+  "Office guide": "Office guide (fictional)\nThe Pune office opens at 08:30 and closes at 19:00.\nVisitors must sign in at reception and wear a badge.\nThe guest Wi-Fi password changes every Monday.\nFire assembly point is the car park behind block C.\nPrinters are on the second floor. The quiet room cannot be booked for calls.",
+  "Travel rules": "Travel and expense rules (fictional)\nFlights under 6 hours must be booked in economy class.\nThe daily meal allowance is 35 euros in Europe and 25 euros elsewhere.\nHotel stays are capped at 140 euros per night.\nTaxi receipts are needed for rides above 20 euros.\nExpense claims close on the fifth working day of the following month.",
+  "Release notes": "Release notes (fictional)\nVersion 4.2 added schedules that follow sunrise and sunset.\nVersion 4.3 removed support for the old ZB-1 gateway.\nVersion 4.4 introduced a dark theme and CSV export of energy reports.\nVersion 5.0 requires gateway model GW-9 and drops Internet Explorer.\nThe next release is planned for March."
+ },
+ "questions": [
+  {
+   "q": "How long do customers have to return a product?",
+   "expect": "45 days"
+  },
+  {
+   "q": "What fee applies to opened items?",
+   "expect": "12 percent"
+  },
+  {
+   "q": "Warranty for LX-310?",
+   "expect": "5 years"
+  },
+  {
+   "q": "How long is the LX-200 covered?",
+   "expect": "3 years"
+  },
+  {
+   "q": "Is water damage covered?",
+   "expect": "Water damage"
+  },
+  {
+   "q": "When are refunds paid?",
+   "expect": "10 business days"
+  },
+  {
+   "q": "What does E-07 mean?",
+   "expect": "E-07"
+  },
+  {
+   "q": "Controller shows E-12, why?",
+   "expect": "E-12"
+  },
+  {
+   "q": "E-31",
+   "expect": "70 degrees"
+  },
+  {
+   "q": "How do I recover from a failed firmware update?",
+   "expect": "8 seconds"
+  },
+  {
+   "q": "What does a blinking green light indicate?",
+   "expect": "pairing mode"
+  },
+  {
+   "q": "The light is solid red. What is wrong?",
+   "expect": "hardware fault"
+  },
+  {
+   "q": "What time does the Pune office close?",
+   "expect": "19:00"
+  },
+  {
+   "q": "What must visitors do on arrival?",
+   "expect": "sign in"
+  },
+  {
+   "q": "How often does the guest Wi-Fi password change?",
+   "expect": "every Monday"
+  },
+  {
+   "q": "Where do we gather if there is a fire?",
+   "expect": "car park"
+  },
+  {
+   "q": "Which floor has the printers?",
+   "expect": "second floor"
+  },
+  {
+   "q": "Can I take calls in the quiet room?",
+   "expect": "quiet room"
+  },
+  {
+   "q": "When can I fly business class?",
+   "expect": "economy class"
+  },
+  {
+   "q": "Meal allowance in Europe?",
+   "expect": "35 euros"
+  },
+  {
+   "q": "What is the most a hotel night can cost?",
+   "expect": "140 euros"
+  },
+  {
+   "q": "Do I need a receipt for a taxi?",
+   "expect": "20 euros"
+  },
+  {
+   "q": "Deadline for expense claims?",
+   "expect": "fifth working day"
+  },
+  {
+   "q": "Which version added sunrise schedules?",
+   "expect": "4.2"
+  },
+  {
+   "q": "Is the ZB-1 gateway still supported?",
+   "expect": "ZB-1"
+  },
+  {
+   "q": "When did CSV export arrive?",
+   "expect": "CSV export"
+  },
+  {
+   "q": "What gateway does version 5.0 need?",
+   "expect": "GW-9"
+  },
+  {
+   "q": "Does the product still work in Internet Explorer?",
+   "expect": "Internet Explorer"
+  },
+  {
+   "q": "When is the next release?",
+   "expect": "March"
+  },
+  {
+   "q": "Minimum supply voltage?",
+   "expect": "21 volts"
+  }
+ ]
+}

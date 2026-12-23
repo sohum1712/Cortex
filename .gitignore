@@ -44,6 +44,8 @@ desktop.ini
 # ── HuggingFace model cache (can be hundreds of MB) ──────────────────────────
 .cache/
 hf_cache/
+# When HF_HOME points inside the project (e.g. data/hf_cache on Render)
+data/hf_cache/
 
 # ── Logs ──────────────────────────────────────────────────────────────────────
 *.log
@@ -55,3 +57,12 @@ logs/
 htmlcov/
 .tox/
 
+
+# Downloaded embedding model and local tooling
+.model_cache/
+.claude/
+data/workspaces/
+data/chroma/
+data/.secret_key
+data/projects/
+data/cortex.db*
