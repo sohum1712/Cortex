@@ -8,6 +8,7 @@ langchain-core>=0.3.60,<0.4.0
 langchain-groq==0.2.4
 langchain-text-splitters>=0.3.8,<0.4.0
 chromadb==1.5.9          # provides the ONNX embedding model runtime
+tokenizers>=0.21,<1      # 1.0 removed a method chromadb's embedder calls
 numpy>=1.26
 psycopg[binary]>=3.2,<4  # Postgres, used when DATABASE_URL is set
 

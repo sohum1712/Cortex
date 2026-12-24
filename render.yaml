@@ -5,6 +5,7 @@ services:
     name: cortex
     runtime: python
     plan: free
+    region: virginia   # keep next to the database (Neon AWS US East)
     buildCommand: pip install -r requirements.txt && python -m core.embeddings
     startCommand: gunicorn -c gunicorn.conf.py wsgi:application
     healthCheckPath: /api/health

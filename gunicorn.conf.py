@@ -5,7 +5,7 @@ import os
 bind = f"0.0.0.0:{os.environ.get('PORT') or os.environ.get('FLASK_PORT') or '5000'}"
 
 # One process, many threads: the embedding model is loaded once (fits small
-# instances), and ChromaDB and the rate limiter are only safe in one process.
+# instances), and the rate limiter is only safe in one process.
 workers = 1
 worker_class = "gthread"
 threads = int(os.environ.get("GUNICORN_THREADS", 8))
